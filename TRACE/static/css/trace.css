@@ -1,0 +1,59 @@
+/* TRACE project page: small additions on top of the original Academic Project Page Template */
+
+.publication-title { line-height: 1.25; }
+.publication-venue-line { margin-top: 0.4rem; font-family: 'Google Sans', sans-serif; font-size: 1.15rem; font-weight: 600; color: #444; }
+.link-block .button[disabled] { opacity: 0.4; cursor: default; }
+
+.tldr {
+  max-width: 900px;
+  margin: 1.5rem auto 0;
+  padding: 0.9rem 1.2rem;
+  border-left: 4px solid #3273dc;
+  background: #f5f8fc;
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+.paper-figure { margin: 1.25rem 0 0.5rem; text-align: center; }
+.paper-figure img { width: 100%; height: auto; }
+.paper-figure.narrow img { max-width: 760px; }
+.fig-caption { margin-top: 0.4rem; font-size: 0.95rem; color: #4a4a4a; text-align: justify; }
+.fig-pair { display: flex; gap: 1.5rem; align-items: flex-end; justify-content: center; }
+.fig-pair > div { flex: 1 1 0; min-width: 0; text-align: center; }
+.fig-pair img { width: 100%; height: auto; }
+.fig-pair .sub { font-size: 0.9rem; color: #4a4a4a; margin-top: 0.2rem; }
+
+.content h3.subsection { font-size: 1.25rem; margin-top: 2rem; }
+
+/* Tables in paper style */
+.table-caption { font-size: 0.95rem; color: #4a4a4a; margin: 1.25rem 0 0.4rem; text-align: left; }
+.table-wrap { overflow-x: auto; }
+table.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid #363636;
+  border-bottom: 2px solid #363636;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+table.paper-table th, table.paper-table td {
+  padding: 0.28rem 0.45rem;
+  text-align: center;
+  white-space: nowrap;
+  border: none;
+}
+table.paper-table thead tr:last-child th { border-bottom: 1px solid #363636; }
+table.paper-table thead tr.groups th.grp { border-bottom: 1px solid #b5b5b5; }
+table.paper-table td:first-child, table.paper-table th:first-child { text-align: left; }
+table.paper-table .gs { border-left: 1px solid #dbdbdb; }
+table.paper-table tr.sep td { border-top: 1px solid #363636; }
+table.paper-table tr.ours td { background: #fbeaea; }
+table.paper-table .best { font-weight: 700; }
+table.paper-table .second { text-decoration: underline; }
+
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+html, body { overflow-x: hidden; }
+
+@media (max-width: 768px) {
+  .fig-pair { flex-direction: column; }
+}
