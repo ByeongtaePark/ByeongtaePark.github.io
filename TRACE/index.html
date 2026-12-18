@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TRACE: out-of-domain knowledge distillation with a domain rectifier and Consensus Gradient Surgery, without teacher data or synthetic data. WACV 2027.">
+  <meta name="keywords" content="knowledge distillation, out-of-domain knowledge distillation, OOD-KD, gradient surgery, domain shift, WACV 2027">
+  <meta property="og:title" content="TRACE: Out-of-Domain Knowledge Distillation (WACV 2027)">
+  <meta property="og:description" content="A domain rectifier and Consensus Gradient Surgery for out-of-domain knowledge distillation.">
+  <meta property="og:url" content="https://byeongtaepark.github.io/TRACE/">
+  <meta property="og:image" content="https://byeongtaepark.github.io/TRACE/static/images/architecture.png">
+  <meta name="citation_title" content="Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation">
+  <meta name="citation_author" content="Park, Byeongtae">
+  <meta name="citation_author" content="Kim, Seonggyeom">
+  <meta name="citation_author" content="Chae, Dong-Kyu">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)">
+
+  <title>Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/trace.css?v=7">
+  <link rel="stylesheet" href="static/katex/katex.min.css">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/katex/katex.min.js"></script>
+  <script defer src="static/katex/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+<body>
+
+  <!-- ===================== Title ===================== -->
+  <section class="hero title-hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out&#8209;of&#8209;Domain Knowledge Distillation</h1>
+            <div class="is-size-5 publication-authors">
+              <!-- TODO: link author names to personal pages -->
+              <span class="author-block"><a href="https://byeongtaepark.github.io/">Byeongtae Park</a><sup>*</sup>,</span>
+              <span class="author-block">Seonggyeom Kim<sup>*</sup>,</span>
+              <span class="author-block">Dong-Kyu Chae</span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Department of Artificial Intelligence, Hanyang University</span>
+              <span class="eql-cntrb"><small><br><sup>*</sup>Equal contribution</small></span>
+            </div>
+            <div class="publication-venue-line">WACV 2027</div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- TODO: after arXiv posting, replace this button with
+                     <a href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" class="external-link button is-normal is-rounded is-dark"> ... </a> -->
+                <span class="link-block">
+                  <a class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span><span>arXiv</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/ByeongtaePark/TRACE" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="static/pdfs/TRACE_poster.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-image"></i></span><span>Poster</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TL;DR ===================== -->
+  <section class="section tldr-section">
+    <div class="container is-max-desktop">
+      <div class="tldr">
+        <b>TL;DR</b>&nbsp; TRACE transfers teacher knowledge in a shared rectified feature space using only accessible student data, without any data generation. Its Consensus Gradient Surgery resolves domain-induced gradient conflicts between teacher and student.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Abstract ===================== -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Knowledge distillation transfers knowledge from a large teacher to a compact student, but becomes challenging when the teacher's training data are inaccessible and the student data originate from a different domain, a problem known as Out-of-Domain Knowledge Distillation (OOD-KD). Existing OOD-KD approaches often rely on input-level methods, such as synthetic data generation and augmentation, limiting their effectiveness in complex real-world scenarios. We propose TRACE, a principled OOD-KD framework that establishes a shared feature space for teacher and student representations and resolves the resulting domain-induced optimization conflicts. TRACE comprises two complementary components: a domain rectifier that maps teacher and student representations into a rectified feature space for consistent comparison, and a novel Consensus Gradient Surgery mechanism that resolves domain-induced gradient conflicts via consensus-guided updates. Extensive experiments across diverse OOD scenarios and heterogeneous architectures show that TRACE achieves state-of-the-art performance and robust cross-domain transfer without relying on synthetic data.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OOD-KD ===================== -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 sec-title">Out-of-Domain Knowledge Distillation</h2>
+      <div class="content has-text-justified">
+        <p>
+          In out-of-domain knowledge distillation (OOD-KD), a student learns from a frozen teacher using only an accessible dataset drawn from a distribution different from the teacher's training data, which are inaccessible due to security or privacy restrictions (a).
+          AuG-KD, the only prior OOD-KD framework, compensates for the missing teacher data with images synthesized from teacher signals. This leads to high computational cost with only marginal improvements (b), and AuG-KD often underperforms a non-distilled model in complex OOD scenarios and cross-architecture distillation (c).
+        </p>
+      </div>
+      <div class="paper-figure fig-a">
+        <img src="static/images/problem_setting.png" alt="Comparison of KD problems">
+        <div class="sub">(a) Comparison of KD problems</div>
+      </div>
+      <div class="fig-pair fig-bc">
+        <div><img src="static/images/efficiency.png" alt="Training efficiency"><div class="sub">(b) Training efficiency</div></div>
+        <div><img src="static/images/generalization.png" alt="Accuracy in complex real-world settings"><div class="sub">(c) Accuracy in complex real-world settings</div></div>
+      </div>
+      <p class="fig-caption narrow-cap">(b) Office-31 under M2S. (c) X2Y denotes transfer from the teacher domain to the student domain (M: multi, S: single).</p>
+    </div>
+  </section>
+
+  <!-- ===================== Method ===================== -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 sec-title">TRACE Framework</h2>
+      <div class="paper-figure fig-arch">
+        <img src="static/images/architecture.png" alt="Architecture of TRACE">
+      </div>
+      <p class="fig-caption narrow-cap">A domain rectifier maps teacher and student representations into a rectified feature space via a common encoder&ndash;decoder, while Consensus Gradient Surgery (CGS) resolves domain-induced gradient conflicts by reorienting conflicting updates toward a consensus direction.</p>
+
+      <div class="columns is-vcentered" style="margin-top: 1.5rem;">
+        <div class="column is-7">
+          <div class="content has-text-justified">
+            <p>
+              <b>Shared rectified feature space.</b> A lightweight VAE-based domain rectifier, shared by the teacher and the student, maps both representations into a rectified feature space where they can be directly compared.
+            </p>
+            <p>
+              <b>Consensus Gradient Surgery.</b> Because the rectifier is shared, domain discrepancy appears as conflicts between teacher- and student-induced reconstruction gradients. CGS reorients conflicting gradients toward a consensus direction within a reference plane while preserving their magnitudes.
+            </p>
+            <p>
+              <b>Multi-level knowledge distillation.</b> The student learns from the rectified teacher at the feature and prediction levels. The rectifier is discarded at test time.
+            </p>
+          </div>
+        </div>
+        <div class="column is-5 has-text-centered">
+          <img src="static/images/cos_similarity.png" alt="Statistics of cos(gT, gS) on Office-31 under S2S" style="width: 100%;">
+          <p class="fig-caption">Teacher&ndash;student gradient alignment on Office-31 (S2S). Cross-domain training lowers and destabilizes the alignment, and CGS keeps it positive.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Results ===================== -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 sec-title">Experimental Results</h2>
+      <div class="content has-text-justified">
+            <p>
+              TRACE consistently achieves the highest accuracy across three OOD-KD scenarios, while standard KD and most DFKD methods fall below the non-distilled model. It also requires only 4.46 seconds per training epoch, a 25.6&times; reduction compared with AuG-KD.
+            </p>
+      </div>
+
+      <p class="table-caption"><b>Table 1.</b> Accuracy under three OOD-KD scenarios (ResNet-34 &rarr; MobileNetV3-Small), averaged over three random seeds. <b>Bold</b> and <u>underlined</u> results indicate the best and second-best performances. DFKD baselines (&ldquo;+&rdquo;: implemented under the same protocol as AuG-KD) are shown when expanded.</p>
+      <div class="table-wrap collapsed" id="table1">
+        <table class="paper-table">
+          <thead>
+            <tr class="groups">
+              <th rowspan="2">Method</th>
+              <th colspan="4" class="gs grp">M2S</th>
+              <th colspan="5" class="gs grp">S2S</th>
+              <th colspan="4" class="gs grp">S2M</th>
+              <th rowspan="2" class="gs">Total<br>Avg.</th>
+            </tr>
+            <tr>
+              <th class="gs">Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+              <th class="gs">VisDA</th><th>Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+              <th class="gs">Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="c-nokd"><td>NoKD</td><td class="gs">0.727</td><td>0.435</td><td>0.688</td><td>0.617</td><td class="gs second">0.792</td><td>0.727</td><td>0.435</td><td>0.688</td><td>0.661</td><td class="gs">0.737</td><td class="second">0.456</td><td class="second">0.692</td><td class="second">0.628</td><td class="gs">0.635</td></tr>
+            <tr class="c-rawkd"><td>RawKD</td><td class="gs">0.661</td><td>0.294</td><td class="second">0.696</td><td>0.550</td><td class="gs">0.737</td><td>0.688</td><td>0.299</td><td class="second">0.696</td><td>0.605</td><td class="gs">0.654</td><td>0.262</td><td>0.687</td><td>0.534</td><td class="gs">0.563</td></tr>
+            <tr class="dfkd"><td>DFQ+</td><td class="gs">0.714</td><td>0.411</td><td>0.650</td><td>0.592</td><td class="gs second">0.792</td><td>0.751</td><td>0.383</td><td>0.655</td><td>0.645</td><td class="gs">0.700</td><td>0.419</td><td>0.672</td><td>0.597</td><td class="gs">0.611</td></tr>
+            <tr class="dfkd"><td>CMI+</td><td class="gs">0.699</td><td>0.384</td><td>0.686</td><td>0.590</td><td class="gs">0.790</td><td>0.722</td><td>0.361</td><td>0.681</td><td>0.639</td><td class="gs">0.725</td><td>0.415</td><td>0.684</td><td>0.608</td><td class="gs">0.612</td></tr>
+            <tr class="dfkd"><td>DeepInv+</td><td class="gs">0.746</td><td>0.419</td><td>0.692</td><td>0.619</td><td class="gs">0.789</td><td>0.726</td><td>0.402</td><td>0.681</td><td>0.650</td><td class="gs second">0.743</td><td>0.438</td><td>0.687</td><td>0.623</td><td class="gs">0.631</td></tr>
+            <tr class="dfkd"><td>ZSKT+</td><td class="gs">0.753</td><td>0.416</td><td>0.684</td><td>0.618</td><td class="gs second">0.792</td><td>0.732</td><td>0.429</td><td>0.669</td><td>0.656</td><td class="gs">0.729</td><td>0.446</td><td>0.552</td><td>0.576</td><td class="gs">0.617</td></tr>
+            <tr class="dfkd"><td>PRE-DFKD+</td><td class="gs">0.551</td><td>0.345</td><td>0.504</td><td>0.467</td><td class="gs second">0.792</td><td>0.492</td><td>0.365</td><td>0.528</td><td>0.544</td><td class="gs">0.578</td><td>0.404</td><td>0.605</td><td>0.529</td><td class="gs">0.513</td></tr>
+            <tr class="dfkd"><td>NAYER+</td><td class="gs">0.729</td><td>0.420</td><td>0.686</td><td>0.612</td><td class="gs">0.791</td><td>0.729</td><td>0.423</td><td>0.684</td><td>0.657</td><td class="gs">0.733</td><td>0.452</td><td>0.685</td><td>0.623</td><td class="gs">0.631</td></tr>
+            <tr class="dfkd"><td>HiDFD+</td><td class="gs">0.687</td><td>0.371</td><td>0.678</td><td>0.579</td><td class="gs">0.791</td><td>0.682</td><td>0.369</td><td>0.667</td><td>0.627</td><td class="gs">0.691</td><td>0.420</td><td>0.688</td><td>0.600</td><td class="gs">0.602</td></tr>
+            <tr class="dfkd"><td>CPNet+</td><td class="gs">0.718</td><td>0.410</td><td>0.681</td><td>0.603</td><td class="gs best">0.793</td><td>0.731</td><td>0.418</td><td>0.684</td><td>0.657</td><td class="gs">0.730</td><td>0.441</td><td>0.687</td><td>0.619</td><td class="gs">0.626</td></tr>
+            <tr class="c-augkd"><td>AuG-KD</td><td class="gs second">0.767</td><td class="second">0.442</td><td>0.686</td><td class="second">0.632</td><td class="gs">0.769</td><td class="second">0.759</td><td class="second">0.438</td><td>0.687</td><td class="second">0.663</td><td class="gs">0.718</td><td class="second">0.456</td><td>0.683</td><td>0.619</td><td class="gs second">0.638</td></tr>
+            <tr class="c-ours sep"><td>TRACE</td><td class="gs best">0.792</td><td class="best">0.470</td><td class="best">0.716</td><td class="best">0.659</td><td class="gs best">0.793</td><td class="best">0.793</td><td class="best">0.462</td><td class="best">0.716</td><td class="best">0.691</td><td class="gs best">0.773</td><td class="best">0.475</td><td class="best">0.704</td><td class="best">0.651</td><td class="gs best">0.667</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="has-text-centered" style="margin-top: 0.5rem;">
+        <button class="button is-small is-rounded" id="toggle-dfkd" onclick="toggleDFKD()">Show all DFKD baselines</button>
+      </div>
+
+      <div class="columns" style="margin-top: 1.5rem;">
+        <div class="column is-7">
+          <p class="table-caption"><b>Table 2.</b> Cross-architecture distillation (ViT &rarr; ResNet-34, M2S).</p>
+          <div class="table-wrap">
+            <table class="paper-table">
+              <thead>
+                <tr class="groups">
+                  <th rowspan="2">Method</th>
+                  <th colspan="3" class="gs grp">CLIP ViT-B/32</th>
+                  <th colspan="3" class="gs grp">DINOv2 ViT-L/14</th>
+                  <th rowspan="2" class="gs">Total<br>Avg.</th>
+                </tr>
+                <tr>
+                  <th class="gs">Office</th><th>OfficeH</th><th>PACS</th>
+                  <th class="gs">Office</th><th>OfficeH</th><th>PACS</th>
+                </tr>
+              </thead>
+              <tbody>
+            <tr class="c-nokd"><td>NoKD</td><td class="gs">0.897</td><td>0.683</td><td>0.911</td><td class="gs">0.904</td><td>0.675</td><td>0.914</td><td class="gs">0.831</td></tr>
+            <tr class="c-rawkd"><td>RawKD</td><td class="gs">0.853</td><td>0.329</td><td>0.883</td><td class="gs">0.849</td><td>0.320</td><td>0.876</td><td class="gs">0.685</td></tr>
+            <tr class="c-augkd"><td>AuG-KD</td><td class="gs">0.833</td><td>0.531</td><td>0.864</td><td class="gs">0.857</td><td>0.533</td><td>0.834</td><td class="gs">0.742</td></tr>
+            <tr class="c-ours sep"><td>TRACE</td><td class="gs best">0.937</td><td class="best">0.721</td><td class="best">0.929</td><td class="gs best">0.939</td><td class="best">0.731</td><td class="best">0.930</td><td class="gs best">0.865</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="column is-5">
+          <p class="table-caption"><b>Table 3.</b> Segmentation IoU on AGRISEG (MobileNetV3-Large &rarr; MobileNetV3-Small, M2S).</p>
+          <div class="table-wrap">
+            <table class="paper-table compact">
+              <thead><tr><th>Method</th><th class="gs">Apple<br>Tree</th><th>Chard</th><th>Lettuce</th><th>Vine-<br>yard</th><th class="gs">Avg.</th></tr></thead>
+              <tbody>
+            <tr class="c-nokd"><td>NoKD</td><td class="gs">0.858</td><td class="second">0.902</td><td class="second">0.895</td><td class="best">0.782</td><td class="gs second">0.859</td></tr>
+            <tr class="c-rawkd"><td>RawKD</td><td class="gs">0.812</td><td>0.873</td><td>0.843</td><td>0.756</td><td class="gs">0.821</td></tr>
+            <tr><td>CWD</td><td class="gs">0.719</td><td>0.811</td><td>0.774</td><td>0.762</td><td class="gs">0.767</td></tr>
+            <tr><td>EKD</td><td class="gs second">0.880</td><td>0.888</td><td>0.833</td><td>0.774</td><td class="gs">0.844</td></tr>
+            <tr class="c-ours sep"><td>TRACE</td><td class="gs best">0.898</td><td class="best">0.930</td><td class="best">0.922</td><td class="second">0.777</td><td class="gs best">0.882</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="table-note">Office: Office-31, OfficeH: OfficeHome. More results and analyses are provided in the paper and the supplementary material.</p>
+    </div>
+  </section>
+
+  <script>
+    function toggleDFKD() {
+      var t = document.getElementById('table1');
+      var b = document.getElementById('toggle-dfkd');
+      t.classList.toggle('collapsed');
+      b.textContent = t.classList.contains('collapsed') ? 'Show all DFKD baselines' : 'Hide DFKD baselines';
+    }
+  </script>
+
+
+  
+
+  <!-- ===================== Poster ===================== -->
+  <section class="section hero is-light" id="Poster">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 sec-title">Poster</h2>
+      <div class="paper-figure">
+        <a href="static/pdfs/TRACE_poster.pdf" target="_blank"><img src="static/images/poster.jpg" alt="TRACE poster" style="border: 1px solid #dbdbdb;"></a>
+      </div>
+      <p class="fig-caption has-text-centered">Click the poster to open the full-resolution PDF.</p>
+    </div>
+  </section>
+
+  <!-- ===================== BibTeX ===================== -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <!-- TODO: add the official BibTeX from CVF Open Access as <pre><code>...</code></pre> after publication -->
+      <h2 class="title is-3 sec-title">BibTeX</h2>
+      <p>The official BibTeX entry will be provided after the WACV 2027 proceedings are published.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
