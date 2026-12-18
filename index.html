@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byeongtae Park</title>
+  <meta name="description" content="Byeongtae Park, Ph.D. student at Hanyang University. Knowledge distillation, domain generalization, and robotics simulation.">
+  <style>
+    :root { --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --accent: #2e77b3; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); background: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px 64px; }
+    header { display: flex; gap: 32px; align-items: center; }
+    .photo {
+      width: 160px; height: 160px; flex: none; border-radius: 50%;
+      background: #eef2f6; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.85rem; object-fit: cover;
+    }
+    h1 { margin: 0 0 4px; font-size: 2rem; }
+    .role { margin: 0 0 12px; color: var(--muted); }
+    .links a { margin-right: 14px; font-weight: 600; }
+    h2 { margin: 40px 0 12px; font-size: 1.3rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    .pub { display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .pub img { width: 200px; flex: none; border: 1px solid var(--line); border-radius: 6px; align-self: flex-start; }
+    .pub .title { font-weight: 700; }
+    .pub .authors, .pub .venue { color: var(--muted); font-size: 0.95rem; }
+    .pub .venue strong { color: var(--ink); }
+    .pub .plinks a { margin-right: 10px; font-size: 0.95rem; }
+    .me { font-weight: 700; color: var(--ink); }
+    ul.news { padding-left: 18px; margin: 0; }
+    .todo { color: #b45309; font-size: 0.9rem; }
+    footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 640px) {
+      header { flex-direction: column; text-align: center; }
+      .pub { flex-direction: column; }
+      .pub img { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <!-- TODO: replace with <img class="photo" src="images/profile.jpg" alt="Byeongtae Park"> -->
+      <div class="photo">Photo</div>
+      <div>
+        <h1>Byeongtae Park</h1>
+        <p class="role">Ph.D. Student, Department of Artificial Intelligence, Hanyang University</p>
+        <div class="links">
+          <a href="mailto:byeongtae@hanyang.ac.kr">Email</a>
+          <a href="https://github.com/ByeongtaePark" target="_blank">GitHub</a>
+          <!-- TODO: add Google Scholar, CV, LinkedIn -->
+          <!-- <a href="https://scholar.google.com/citations?user=..." target="_blank">Scholar</a> -->
+          <!-- <a href="files/cv.pdf" target="_blank">CV</a> -->
+        </div>
+      </div>
+    </header>
+
+    <h2>About</h2>
+    <p>
+      I am a Ph.D. student at DILAB, Department of Artificial Intelligence, Hanyang University, Seoul, South Korea.
+      My research focuses on knowledge distillation, domain generalization for segmentation, and robotics simulation.
+    </p>
+    <p class="todo">TODO: advisor, research summary, education, and anything else you want to highlight.</p>
+
+    <h2>News</h2>
+    <ul class="news">
+      <li><strong>2026.10</strong> TRACE was accepted to WACV 2027.</li>
+    </ul>
+
+    <h2>Publications</h2>
+    <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">* Equal contribution</p>
+
+    <div class="pub">
+      <a href="TRACE/"><img src="images/trace_thumb.png" alt="TRACE overview"></a>
+      <div>
+        <div class="title"><a href="TRACE/">Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation</a></div>
+        <div class="authors"><span class="me">Byeongtae Park*</span>, Seonggyeom Kim*, Dong-Kyu Chae</div>
+        <div class="venue"><strong>WACV 2027</strong></div>
+        <div class="plinks">
+          <a href="TRACE/">Project Page</a>
+          <a href="https://github.com/ByeongtaePark/TRACE" target="_blank">Code</a>
+          <!-- TODO: <a href="...">Paper</a> -->
+        </div>
+      </div>
+    </div>
+
+    <p class="todo">TODO: add other publications (copy the block above for each paper).</p>
+
+    <footer>Last updated: December 2026</footer>
+  </div>
+</body>
+</html>
