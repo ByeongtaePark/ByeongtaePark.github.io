@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TRACE: out-of-domain knowledge distillation with a domain rectifier and Consensus Gradient Surgery, without teacher data or synthetic data. WACV 2027.">
+  <meta name="keywords" content="knowledge distillation, out-of-domain knowledge distillation, OOD-KD, gradient surgery, domain shift, WACV 2027">
+  <meta property="og:title" content="TRACE: Out-of-Domain Knowledge Distillation (WACV 2027)">
+  <meta property="og:description" content="A domain rectifier and Consensus Gradient Surgery for out-of-domain knowledge distillation.">
+  <meta property="og:url" content="https://byeongtaepark.github.io/TRACE/">
+  <meta property="og:image" content="https://byeongtaepark.github.io/TRACE/static/images/architecture.png">
+  <meta name="citation_title" content="Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation">
+  <meta name="citation_author" content="Park, Byeongtae">
+  <meta name="citation_author" content="Kim, Seonggyeom">
+  <meta name="citation_author" content="Chae, Dong-Kyu">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)">
+
+  <title>TRACE: Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/trace.css">
+  <link rel="stylesheet" href="static/katex/katex.min.css">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/katex/katex.min.js"></script>
+  <script defer src="static/katex/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+<body>
+
+  <!-- ===================== Title ===================== -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">TRACE: Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out&#8209;of&#8209;Domain Knowledge Distillation</h1>
+            <div class="is-size-5 publication-authors">
+              <!-- TODO: link author names to personal pages -->
+              <span class="author-block"><a href="https://byeongtaepark.github.io/">Byeongtae Park</a><sup>*</sup>,</span>
+              <span class="author-block">Seonggyeom Kim<sup>*</sup>,</span>
+              <span class="author-block">Dong-Kyu Chae</span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Department of Artificial Intelligence, Hanyang University</span>
+              <span class="eql-cntrb"><small><br><sup>*</sup>Equal contribution</small></span>
+            </div>
+            <div class="publication-venue-line">WACV 2027</div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- TODO: replace disabled buttons with links when available -->
+                <span class="link-block">
+                  <a class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Supplementary</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/ByeongtaePark/TRACE" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                    <span class="icon"><i class="fab fa-youtube"></i></span><span>Video</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                    <span class="icon"><i class="fas fa-image"></i></span><span>Poster</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Teaser ===================== -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="paper-figure narrow">
+          <img src="static/images/problem_setting.png" alt="Comparison of knowledge distillation, data-free knowledge distillation, and out-of-domain knowledge distillation">
+        </div>
+        <h2 class="subtitle has-text-centered" style="margin-top: 0.75rem;">
+          In <b>out-of-domain knowledge distillation (OOD-KD)</b>, a student learns from a frozen teacher using only an accessible dataset
+          drawn from a distribution different from the teacher's inaccessible training data.
+        </h2>
+        <div class="tldr">
+          <b>TL;DR</b>&nbsp; TRACE transfers teacher knowledge in a shared rectified feature space using only accessible student data, without any data generation. Its Consensus Gradient Surgery resolves domain-induced gradient conflicts between teacher and student.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Abstract ===================== -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Knowledge distillation transfers knowledge from a large teacher to a compact student, but becomes challenging when the teacher's training data are inaccessible and the student data originate from a different domain, a problem known as Out-of-Domain Knowledge Distillation (OOD-KD). Existing OOD-KD approaches often rely on input-level methods, such as synthetic data generation and augmentation, limiting their effectiveness in complex real-world scenarios. We propose TRACE, a principled OOD-KD framework that establishes a shared feature space for teacher and student representations and resolves the resulting domain-induced optimization conflicts. TRACE comprises two complementary components: a domain rectifier that maps teacher and student representations into a rectified feature space for consistent comparison, and a novel Consensus Gradient Surgery mechanism that resolves domain-induced gradient conflicts via consensus-guided updates. Extensive experiments across diverse OOD scenarios and heterogeneous architectures show that TRACE achieves state-of-the-art performance and robust cross-domain transfer without relying on synthetic data.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Motivation ===================== -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Out-of-Domain Knowledge Distillation</h2>
+          <div class="content has-text-justified">
+            <p>
+              Knowledge distillation (KD) transfers knowledge from a large teacher to a compact student. The teacher's training data, however, are often inaccessible due to security or privacy restrictions. Data-free KD (DFKD) synthesizes training data using teacher information, but it assumes that the student is trained under the same data distribution as the teacher. In practice, the data available to the student often deviate from those used to train the teacher. Out-of-domain knowledge distillation (OOD-KD) addresses this setting, where a student learns from a frozen teacher using an accessible dataset drawn from a different distribution.
+            </p>
+            <p>
+              AuG-KD, the first and only prior OOD-KD framework, relies on a DFKD technique that synthesizes images from teacher signals. This reliance on generated data leads to high computational cost and only marginal performance improvements (a). AuG-KD also generalizes poorly in complex OOD scenarios and often underperforms a non-distilled model (NoKD), especially when the teacher domains lack diversity (S2S and S2M) and under cross-architecture distillation (b).
+            </p>
+          </div>
+          <div class="fig-pair">
+            <div><img src="static/images/efficiency.png" alt="Accuracy versus training time"><div class="sub">(a) Training efficiency</div></div>
+            <div><img src="static/images/generalization.png" alt="Accuracy across OOD scenarios and architectures"><div class="sub">(b) Accuracy in complex real-world settings</div></div>
+          </div>
+          <p class="fig-caption">(a) AuG-KD relies on synthetic data generation and incurs significant computational overhead compared to standard KD (RawKD) and non-distillation (NoKD), on Office-31 under the M2S scenario. (b) AuG-KD generalizes poorly across diverse OOD scenarios and cross-architecture distillation. X2Y denotes transfer from the teacher domain to the student domain (M: multi, S: single).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Method ===================== -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <div class="paper-figure">
+        <img src="static/images/architecture.png" alt="Overview of the TRACE architecture">
+      </div>
+      <p class="fig-caption">Architecture of TRACE. A domain rectifier maps teacher and student representations into a rectified feature space via a common encoder&ndash;decoder, while Consensus Gradient Surgery (CGS) resolves domain-induced gradient conflicts by reorienting conflicting updates toward a consensus direction.</p>
+
+      <div class="columns is-centered" style="margin-top: 1rem;">
+        <div class="column is-four-fifths">
+          <div class="content has-text-justified">
+            <p>
+              In contrast to AuG-KD, which relies on input-level augmentation, TRACE performs domain rectification in a rectified feature space and explicitly mitigates domain-induced gradient conflicts. It requires neither the teacher's training data nor synthetic data.
+            </p>
+            <p>
+              <b>Shared rectified feature space.</b> Student features are first projected into the teacher feature space by a learnable linear projection. A domain rectifier, implemented as a lightweight VAE-based encoder&ndash;decoder shared by the teacher and the student, encodes both representations into a latent bottleneck and decodes them into a rectified feature space where they can be directly compared. The standard normal prior regularizes the latent space and encourages a stable manifold that supports cross-domain comparison.
+            </p>
+            <p>
+              <b>Consensus Gradient Surgery (CGS).</b> Because the encoder and decoder are shared, reconstruction induces comparable teacher- and student-induced gradients with respect to the rectifier parameters. Following multi-task learning and domain generalization, a conflict is defined as a negative cosine similarity between these gradients. CGS proceeds in three steps. (a) It constructs a <i>reference plane</i> from the gradient of a CORAL-style moment-matching distance between rectified teacher and student features, stabilized by an adaptive EMA. (b) It defines a <i>consensus direction</i> as the normalized sum of both gradients projected onto this plane. (c) It applies <i>conditional reorientation</i>, rotating the gradients toward the consensus direction via SLERP only when a conflict is detected, while preserving their magnitudes.
+            </p>
+            <p>
+              <b>Multi-level knowledge distillation.</b> Building on the rectified feature space, TRACE integrates feature- and prediction-level supervision. The feature alignment loss \(\mathcal{L}_{feat}\) encourages consistency between rectified teacher and student representations. The rectified teacher supervision (RTS) loss \(\mathcal{L}_{RTS}\) uses the teacher's rectified features to provide supervision that is less sensitive to domain-specific variation. The rectified student alignment (RSA) loss \(\mathcal{L}_{RSA}\) encourages the student's rectified features to preserve enough predictive information to reproduce the teacher's original outputs. The overall training objective is
+            </p>
+            $$\mathcal{L}_{total} = \mathcal{L}_{CE}(S(x), y) + \tfrac{1}{3}\left(\mathcal{L}_{feat} + \mathcal{L}_{RTS} + \mathcal{L}_{RSA}\right).$$
+            <p>
+              Each training epoch alternates between two phases. Phase 1 updates only the domain rectifier with CGS, and Phase 2 updates the student and the linear projections with the rectifier frozen. At test time, the rectifier is discarded.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Results ===================== -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Results</h2>
+      <div class="content has-text-justified">
+        <p>
+          Following AuG-KD, we evaluate TRACE on Office-31, OfficeHome, VisDA-2017, and PACS under three OOD-KD scenarios: M2S (multiple teacher domains to a single student domain), S2S, and S2M. We use ResNet-34 as the teacher and MobileNetV3-Small as the student. RawKD consistently underperforms NoKD, indicating that standard distillation often degrades performance when teacher and student domains differ. Most DFKD methods also yield noticeable performance drops. AuG-KD performs competitively only in M2S, and its advantage diminishes in S2S and further in S2M. TRACE consistently achieves the highest accuracy across all three settings.
+        </p>
+      </div>
+
+      <p class="table-caption"><b>Table 1.</b> Comparison of OOD-KD baselines under three OOD scenarios (accuracy, averaged over three random seeds). <b>Bold</b> and <u>underlined</u> results indicate the best and second-best performances. "+" denotes DFKD methods implemented under the same protocol as AuG-KD.</p>
+      <div class="table-wrap">
+        <table class="paper-table">
+          <thead>
+            <tr class="groups">
+              <th rowspan="2">Method</th>
+              <th colspan="4" class="gs grp">M2S</th>
+              <th colspan="5" class="gs grp">S2S</th>
+              <th colspan="4" class="gs grp">S2M</th>
+              <th rowspan="2" class="gs">Total<br>Avg.</th>
+            </tr>
+            <tr>
+              <th class="gs">Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+              <th class="gs">VisDA</th><th>Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+              <th class="gs">Office</th><th>OfficeH</th><th>PACS</th><th>Avg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>NoKD</td><td class="gs">0.727</td><td>0.435</td><td>0.688</td><td>0.617</td><td class="gs second">0.792</td><td>0.727</td><td>0.435</td><td>0.688</td><td>0.661</td><td class="gs">0.737</td><td class="second">0.456</td><td class="second">0.692</td><td class="second">0.628</td><td class="gs">0.635</td></tr>
+            <tr><td>RawKD</td><td class="gs">0.661</td><td>0.294</td><td class="second">0.696</td><td>0.550</td><td class="gs">0.737</td><td>0.688</td><td>0.299</td><td class="second">0.696</td><td>0.605</td><td class="gs">0.654</td><td>0.262</td><td>0.687</td><td>0.534</td><td class="gs">0.563</td></tr>
+            <tr><td>DFQ+</td><td class="gs">0.714</td><td>0.411</td><td>0.650</td><td>0.592</td><td class="gs second">0.792</td><td>0.751</td><td>0.383</td><td>0.655</td><td>0.645</td><td class="gs">0.700</td><td>0.419</td><td>0.672</td><td>0.597</td><td class="gs">0.611</td></tr>
+            <tr><td>CMI+</td><td class="gs">0.699</td><td>0.384</td><td>0.686</td><td>0.590</td><td class="gs">0.790</td><td>0.722</td><td>0.361</td><td>0.681</td><td>0.639</td><td class="gs">0.725</td><td>0.415</td><td>0.684</td><td>0.608</td><td class="gs">0.612</td></tr>
+            <tr><td>DeepInv+</td><td class="gs">0.746</td><td>0.419</td><td>0.692</td><td>0.619</td><td class="gs">0.789</td><td>0.726</td><td>0.402</td><td>0.681</td><td>0.650</td><td class="gs second">0.743</td><td>0.438</td><td>0.687</td><td>0.623</td><td class="gs">0.631</td></tr>
+            <tr><td>ZSKT+</td><td class="gs">0.753</td><td>0.416</td><td>0.684</td><td>0.618</td><td class="gs second">0.792</td><td>0.732</td><td>0.429</td><td>0.669</td><td>0.656</td><td class="gs">0.729</td><td>0.446</td><td>0.552</td><td>0.576</td><td class="gs">0.617</td></tr>
+            <tr><td>PRE-DFKD+</td><td class="gs">0.551</td><td>0.345</td><td>0.504</td><td>0.467</td><td class="gs second">0.792</td><td>0.492</td><td>0.365</td><td>0.528</td><td>0.544</td><td class="gs">0.578</td><td>0.404</td><td>0.605</td><td>0.529</td><td class="gs">0.513</td></tr>
+            <tr><td>NAYER+</td><td class="gs">0.729</td><td>0.420</td><td>0.686</td><td>0.612</td><td class="gs">0.791</td><td>0.729</td><td>0.423</td><td>0.684</td><td>0.657</td><td class="gs">0.733</td><td>0.452</td><td>0.685</td><td>0.623</td><td class="gs">0.631</td></tr>
+            <tr><td>HiDFD+</td><td class="gs">0.687</td><td>0.371</td><td>0.678</td><td>0.579</td><td class="gs">0.791</td><td>0.682</td><td>0.369</td><td>0.667</td><td>0.627</td><td class="gs">0.691</td><td>0.420</td><td>0.688</td><td>0.600</td><td class="gs">0.602</td></tr>
+            <tr><td>CPNet+</td><td class="gs">0.718</td><td>0.410</td><td>0.681</td><td>0.603</td><td class="gs best">0.793</td><td>0.731</td><td>0.418</td><td>0.684</td><td>0.657</td><td class="gs">0.730</td><td>0.441</td><td>0.687</td><td>0.619</td><td class="gs">0.626</td></tr>
+            <tr><td>AuG-KD</td><td class="gs second">0.767</td><td class="second">0.442</td><td>0.686</td><td class="second">0.632</td><td class="gs">0.769</td><td class="second">0.759</td><td class="second">0.438</td><td>0.687</td><td class="second">0.663</td><td class="gs">0.718</td><td class="second">0.456</td><td>0.683</td><td>0.619</td><td class="gs second">0.638</td></tr>
+            <tr class="ours sep"><td>TRACE</td><td class="gs best">0.792</td><td class="best">0.470</td><td class="best">0.716</td><td class="best">0.659</td><td class="gs best">0.793</td><td class="best">0.793</td><td class="best">0.462</td><td class="best">0.716</td><td class="best">0.691</td><td class="gs best">0.773</td><td class="best">0.475</td><td class="best">0.704</td><td class="best">0.651</td><td class="gs best">0.667</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="columns" style="margin-top: 1.5rem;">
+        <div class="column is-7">
+          <div class="content has-text-justified">
+            <h3 class="subsection">Cross-architecture distillation</h3>
+            <p>
+              We distill ViT-based teachers (CLIP ViT-B/32 and DINOv2 ViT-L/14) into a CNN-based student (ResNet-34). TRACE achieves the highest performance across all datasets and teacher architectures, whereas RawKD and AuG-KD fall below NoKD.
+            </p>
+          </div>
+          <p class="table-caption"><b>Table 2.</b> Cross-architecture distillation results (CLIP ViT-B/32, DINOv2 ViT-L/14 &rarr; ResNet-34) under the M2S scenario.</p>
+          <div class="table-wrap">
+            <table class="paper-table">
+              <thead>
+                <tr class="groups">
+                  <th rowspan="2">Method</th>
+                  <th colspan="3" class="gs grp">CLIP</th>
+                  <th colspan="3" class="gs grp">DINOv2</th>
+                  <th rowspan="2" class="gs">Total<br>Avg.</th>
+                </tr>
+                <tr>
+                  <th class="gs">Office</th><th>OfficeH</th><th>PACS</th>
+                  <th class="gs">Office</th><th>OfficeH</th><th>PACS</th>
+                </tr>
+              </thead>
+              <tbody>
+            <tr><td>NoKD</td><td class="gs">0.897</td><td>0.683</td><td>0.911</td><td class="gs">0.904</td><td>0.675</td><td>0.914</td><td class="gs">0.831</td></tr>
+            <tr><td>RawKD</td><td class="gs">0.853</td><td>0.329</td><td>0.883</td><td class="gs">0.849</td><td>0.320</td><td>0.876</td><td class="gs">0.685</td></tr>
+            <tr><td>AuG-KD</td><td class="gs">0.833</td><td>0.531</td><td>0.864</td><td class="gs">0.857</td><td>0.533</td><td>0.834</td><td class="gs">0.742</td></tr>
+            <tr class="ours sep"><td>TRACE</td><td class="gs best">0.937</td><td class="best">0.721</td><td class="best">0.929</td><td class="gs best">0.939</td><td class="best">0.731</td><td class="best">0.930</td><td class="gs best">0.865</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="column is-5">
+          <div class="content has-text-justified">
+            <h3 class="subsection">Training efficiency</h3>
+            <p>
+              TRACE introduces only a lightweight VAE-based domain rectifier and two bias-free linear projectors. It requires 4.46 seconds per epoch, compared with 114.04 seconds for AuG-KD, which corresponds to a 25.6&times; reduction in per-epoch runtime.
+            </p>
+          </div>
+          <p class="table-caption"><b>Table 3.</b> Computational overhead and per-epoch training time on Office-31 under the M2S scenario.</p>
+          <div class="table-wrap">
+            <table class="paper-table">
+              <thead><tr><th>Method</th><th class="gs">FLOPs (M)</th><th>Params (M)</th><th>s / epoch</th></tr></thead>
+              <tbody>
+                <tr><td>AuG-KD</td><td class="gs">182.839</td><td>5.782</td><td>114.04</td></tr>
+                <tr class="ours"><td>TRACE</td><td class="gs best">0.667</td><td class="best">0.667</td><td class="best">4.46</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="columns is-centered" style="margin-top: 1.5rem;">
+        <div class="column is-four-fifths">
+          <div class="content has-text-justified">
+            <h3 class="subsection">Segmentation under OOD-KD</h3>
+            <p>
+              To evaluate generalization beyond classification, we apply TRACE to crop segmentation on AGRISEG under the M2S scenario, with a MobileNetV3-Large teacher and a MobileNetV3-Small student. A lightweight CNN-based VAE precedes an LR-ASPP segmentation head. TRACE achieves the highest average IoU and outperforms representative segmentation-KD methods, EKD and CWD.
+            </p>
+          </div>
+          <p class="table-caption"><b>Table 4.</b> Segmentation results in terms of IoU under the M2S scenario. <b>Bold</b> and <u>underlined</u> results indicate the best and second-best performances.</p>
+          <div class="table-wrap">
+            <table class="paper-table">
+              <thead><tr><th>Method</th><th class="gs">Apple Tree</th><th>Chard</th><th>Lettuce</th><th>Vineyard</th><th class="gs">Total Avg.</th></tr></thead>
+              <tbody>
+            <tr><td>NoKD</td><td class="gs">0.858</td><td class="second">0.902</td><td class="second">0.895</td><td class="best">0.782</td><td class="gs second">0.859</td></tr>
+            <tr><td>RawKD</td><td class="gs">0.812</td><td>0.873</td><td>0.843</td><td>0.756</td><td class="gs">0.821</td></tr>
+            <tr><td>CWD</td><td class="gs">0.719</td><td>0.811</td><td>0.774</td><td>0.762</td><td class="gs">0.767</td></tr>
+            <tr><td>EKD</td><td class="gs second">0.880</td><td>0.888</td><td>0.833</td><td>0.774</td><td class="gs">0.844</td></tr>
+            <tr class="ours sep"><td>TRACE</td><td class="gs best">0.898</td><td class="best">0.930</td><td class="best">0.922</td><td class="second">0.777</td><td class="gs best">0.882</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Analysis ===================== -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Analysis of Domain-Induced Gradient Conflict</h2>
+          <div class="content has-text-justified">
+            <p>
+              We analyze gradient conflicts on Office-31 under S2S, where single teacher and student domains allow clearer attribution of optimization behavior to domain discrepancy. The cosine similarity between teacher and student gradients remains higher and more stable in the same-domain case, whereas it becomes lower and more volatile under cross-domain settings (a). When CGS is applied, negative alignment is suppressed and teacher and student gradients remain positively correlated. CGS also reduces the proportion of high-conflict updates, and test accuracy gains are concentrated in lower-conflict regimes (b). These results show that gradient conflict is a central optimization challenge in OOD-KD and that CGS improves distillation by explicitly resolving such conflicts.
+            </p>
+          </div>
+          <div class="fig-pair">
+            <div><img src="static/images/cos_similarity.png" alt="Cosine similarity between teacher and student gradients during training"><div class="sub">(a) Statistics of \(\cos(g_T, g_S)\)</div></div>
+            <div><img src="static/images/conflict_rate.png" alt="Accuracy gain by gradient conflict rate"><div class="sub">(b) Conflict rate and accuracy gain</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Representations ===================== -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Learned Representations</h2>
+          <div class="content has-text-justified">
+            <p>
+              We visualize penultimate-layer features of students trained under M2S on PACS using t-SNE. In the Art Painting domain, RawKD and AuG-KD produce heavily entangled representations. In the Photo domain, all baselines yield compressed clusters with small inter-class margins, whereas TRACE separates all classes with enlarged inter-class margins and reduced intra-class dispersion.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="paper-figure">
+        <img src="static/images/tsne.png" alt="t-SNE of student features for NoKD, RawKD, AuG-KD, and TRACE on PACS">
+      </div>
+      <p class="fig-caption">Visualization of learned representations. Features are extracted from the student model in the M2S scenario on the PACS dataset. Rows correspond to the Art Painting, Cartoon, Photo, and Sketch domains.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Video (enable after upload) =====================
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Video Presentation</h2>
+      <div class="publication-video">
+        <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+  -->
+
+  <!-- ===================== BibTeX ===================== -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <pre><code>@inproceedings{park2027trace,
+  title     = {Teacher-Referenced Gradient Alignment with Domain-Conflict Elimination for Out-of-Domain Knowledge Distillation},
+  author    = {Park, Byeongtae and Kim, Seonggyeom and Chae, Dong-Kyu},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2027}
+}</code></pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
